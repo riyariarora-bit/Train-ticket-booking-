@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Trackline — Train booking</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #68756f;
+      --line: #e4e9e3;
+      --paper: #fff;
+      --canvas: #f5f6f2;
+      --green: #157452;
+      --green-dark: #105a40;
+      --mint: #e5f4ec;
+      --orange: #e8794f;
+      --shadow: 0 16px 42px rgba(27, 47, 37, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .shell { max-width: 1160px; margin: auto; padding: 0 28px; }
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; font-size: 19px; letter-spacing: -.5px; }
+    .brand-mark {
+      width: 35px; height: 35px; display: grid; place-items: center;
+      color: white; background: var(--green); border-radius: 11px;
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    nav { display: flex; gap: 8px; }
+    .nav-button {
+      padding: 10px 15px; border: 0; border-radius: 9px;
+      color: var(--muted); background: transparent; font-weight: 600;
+    }
+    .nav-button:hover, .nav-button[aria-current="page"] { color: var(--green); background: var(--mint); }
+    .top-note { color: var(--muted); font-size: 13px; }
+    main { padding: 37px 0 72px; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+    h1 { margin: 7px 0 9px; font-size: clamp(29px, 4vw, 43px); line-height: 1.12; letter-spacing: -1.5px; }
+    .intro { margin: 0; max-width: 630px; color: var(--muted); font-size: 16px; }
+    .hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 27px; }
+    .hero-aside { color: var(--muted); font-size: 13px; text-align: right; }
+    .search-card, .panel, .booking-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 15px;
+      box-shadow: var(--shadow);
+    }
+    .search-card { padding: 21px; }
+    .search-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+    .field { display: grid; gap: 7px; min-width: 0; }
+    .field label { color: #53625a; font-size: 12px; font-weight: 700; }
+    .field select, .field input {
+      width: 100%; min-height: 47px; border: 1px solid #dfe6df; border-radius: 9px;
+      padding: 0 12px; color: var(--ink); background: white; outline: none;
+    }
+    .field select:focus, .field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(21,116,82,.12); }
+    .primary, .secondary, .danger {
+      min-height: 45px; border: 0; border-radius: 9px; padding: 0 18px; font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+    .primary { color: white; background: var(--green); }
+    .primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .secondary { color: var(--green); background: var(--mint); }
+    .secondary:hover { background: #d7eddf; }
+    .danger { color: #a53d2b; background: #fff0ec; }
+    .danger:hover { background: #ffe4dc; }
+    .search-button { min-width: 132px; }
+    .swap-line { display: flex; justify-content: flex-end; height: 0; position: relative; z-index: 1; }
+    .swap-button {
+      margin: -35px calc(20% - 25px) 0 0; width: 31px; height: 31px; border-radius: 50%;
+      border: 1px solid var(--line); background: white; color: var(--green); font-size: 17px;
+    }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 31px 0 15px; gap: 15px; }
+    h2 { margin: 0; font-size: 21px; letter-spacing: -.45px; }
+    .result-meta { color: var(--muted); font-size: 13px; }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .filter-chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; color: #56645c; background: white; font-size: 12px; font-weight: 650; }
+    .filter-chip[aria-pressed="true"] { border-color: var(--green); color: var(--green); background: var(--mint); }
+    .train-list { display: grid; gap: 13px; }
+    .train-card { padding: 19px 21px; background: white; border: 1px solid var(--line); border-radius: 13px; }
+    .train-top { display: flex; justify-content: space-between; gap: 16px; }
+    .train-name { font-size: 17px; font-weight: 750; }
+    .train-number { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
+    .train-tags { display: flex; gap: 7px; margin-top: 5px; }
+    .tag { padding: 3px 8px; color: var(--green); background: var(--mint); border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .tag.muted { color: #637068; background: #f0f3f0; }
+    .duration { color: var(--muted); font-size: 12px; text-align: right; }
+    .journey-line { display: grid; grid-template-columns: 1fr minmax(100px, 1.3fr) 1fr; align-items: center; gap: 12px; margin: 19px 0; }
+    .station-time strong { display: block; font-size: 20px; letter-spacing: -.4px; }
+    .station-time span { color: var(--muted); font-size: 12px; }
+    .station-time.right { text-align: right; }
+    .rail { display: flex; align-items: center; gap: 8px; color: #87948b; font-size: 11px; white-space: nowrap; }
+    .rail::before, .rail::after { content: ""; height: 1px; flex: 1; background: #d8e1da; }
+    .class-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: 15px; border-top: 1px solid #edf0ed; }
+    .class-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .class-option { min-width: 114px; padding: 8px 11px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .class-option:hover, .class-option.selected { border-color: var(--green); background: #f3fbf6; }
+    .class-option strong { display: block; font-size: 12px; }
+    .class-option span { color: var(--green); font-size: 12px; font-weight: 700; }
+    .class-option small { display: block; color: var(--muted); font-size: 10px; }
+    .book-train { white-space: nowrap; }
+    .empty-state, .notice { padding: 26px; border: 1px dashed #cbd6cc; border-radius: 12px; color: var(--muted); text-align: center; background: white; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .content-panel { padding: 23px; margin-top: 22px; background: white; border: 1px solid var(--line); border-radius: 14px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: start; gap: 18px; margin-bottom: 20px; }
+    .panel-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .wide { grid-column: 1 / -1; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+    .booking-list { display: grid; gap: 12px; }
+    .booking-card { padding: 17px 19px; box-shadow: none; }
+    .booking-head { display: flex; justify-content: space-between; gap: 12px; }
+    .pnr { color: var(--green); font-weight: 750; letter-spacing: .5px; }
+    .status { padding: 4px 9px; color: var(--green); background: var(--mint); border-radius: 99px; font-size: 11px; font-weight: 750; }
+    .status.cancelled { color: #9c4635; background: #fff0ec; }
+    .booking-route { margin: 12px 0 4px; font-weight: 700; }
+    .booking-detail { color: var(--muted); font-size: 13px; }
+    .booking-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+    .booking-actions { display: flex; gap: 8px; }
+    .booking-actions button { min-height: 35px; padding: 0 12px; font-size: 12px; }
+    .message { min-height: 22px; margin-top: 11px; color: #a53d2b; font-size: 13px; }
+    footer { padding: 19px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 18px; }
+    .overlay { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 20px; background: rgba(16, 29, 22, .45); }
+    .overlay.open { display: grid; }
+    .dialog { width: min(590px, 100%); max-height: 90vh; overflow-y: auto; padding: 23px; border-radius: 15px; background: white; box-shadow: 0 24px 70px rgba(0,0,0,.2); }
+    .dialog .panel-heading { align-items: center; }
+    .close-button { width: 34px; height: 34px; border: 0; border-radius: 50%; color: var(--muted); background: #f1f3f0; font-size: 19px; }
+    .trip-summary { padding: 13px; margin-bottom: 17px; border-radius: 9px; background: #f4f8f4; font-size: 13px; }
+    .trip-summary strong { display: block; margin-bottom: 3px; }
+    .fine-print { margin-top: 12px; color: var(--muted); font-size: 11px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 8; max-width: calc(100vw - 48px); padding: 13px 17px; border-radius: 9px; color: white; background: #243a30; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) {
+      .search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-button { grid-column: 1 / -1; }
+      .swap-button { margin-right: calc(50% - 25px); }
+      .top-note { display: none; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 0 17px; }
+      header { height: 66px; }
+      .brand { font-size: 17px; }
+      nav { gap: 0; }
+      .nav-button { padding: 9px 10px; font-size: 12px; }
+      main { padding-top: 27px; }
+      .hero { align-items: start; }
+      .hero-aside { display: none; }
+      .search-card { padding: 15px; }
+      .search-grid { gap: 10px; }
+      .field select, .field input { padding: 0 9px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .train-card { padding: 15px; }
+      .train-top { align-items: start; }
+      .train-name { font-size: 15px; }
+      .journey-line { grid-template-columns: 1fr minmax(50px, .7fr) 1fr; gap: 6px; margin: 16px 0; }
+      .station-time strong { font-size: 17px; }
+      .rail { font-size: 9px; gap: 4px; }
+      .class-row { align-items: stretch; flex-direction: column; }
+      .class-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .class-option { min-width: 0; }
+      .book-train { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .content-panel { padding: 17px; }
+      .footer-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#" aria-label="Trackline home" data-view="search">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 17.5V6.8C6 5.25 7.25 4 8.8 4h6.4C16.75 4 18 5.25 18 6.8v10.7M6 14h12M8 20l2-2.5m6 2.5-2-2.5M9 8h6M9 11h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Trackline
+      </a>
+      <nav aria-label="Main navigation">
+        <button class="nav-button" data-view="search" aria-current="page">Find trains</button>
+        <button class="nav-button" data-view="bookings">My bookings</button>
+        <button class="nav-button" data-view="lookup">PNR status</button>
+      </nav>
+      <span class="top-note">A simpler way to get there</span>
+    </header>
+
+    <main>
+      <section id="searchView" class="view active" aria-labelledby="pageTitle">
+        <div class="hero">
+          <div>
+            <div class="eyebrow">Your next journey starts here</div>
+            <h1 id="pageTitle">Find your train.</h1>
+            <p class="intro">Compare schedules, choose a class, and reserve your seat in a few simple steps.</p>
+          </div>
+          <div class="hero-aside">Thoughtful journeys,<br>from platform to destination.</div>
+        </div>
+
+        <form id="searchForm" class="search-card">
+          <div class="search-grid">
+            <div class="field">
+              <label for="origin">From</label>
+              <select id="origin" required>
+                <option value="mumbai">Mumbai Central</option>
+                <option value="delhi">New Delhi</option>
+                <option value="ahmedabad">Ahmedabad</option>
+                <option value="jaipur">Jaipur</option>
+                <option value="pune">Pune Junction</option>
+                <option value="goa">Madgaon (Goa)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="destination">To</label>
+              <select id="destination" required>
+                <option value="delhi">New Delhi</option>
+                <option value="mumbai">Mumbai Central</option>
+                <option value="ahmedabad">Ahmedabad</option>
+                <option value="jaipur">Jaipur</option>
+                <option value="pune">Pune Junction</option>
+                <option value="goa">Madgaon (Goa)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="travelDate">Departure date</label>
+              <input id="travelDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="travelClass">Travel class</label>
+              <select id="travelClass">
+                <option value="all">All classes</option>
+                <option value="SL">Sleeper</option>
+                <option value="3A">AC 3 Tier</option>
+                <option value="2A">AC 2 Tier</option>
+                <option value="1A">AC First Class</option>
+              </select>
+            </div>
+            <button class="primary search-button" type="submit">Search trains</button>
+          </div>
+          <div class="swap-line"><button class="swap-button" type="button" id="swapStations" aria-label="Swap stations" title="Swap stations">↕</button></div>
+          <div class="message" id="searchMessage" role="status"></div>
+        </form>
+
+        <div class="section-heading">
+          <div>
+            <h2 id="resultsTitle">Popular journeys</h2>
+            <div class="result-meta" id="resultsMeta">Choose a route and date to see available trains</div>
+          </div>
+          <div class="filters" id="sortFilters" hidden aria-label="Sort results">
+            <button class="filter-chip" data-sort="departure" aria-pressed="true">Earliest departure</button>
+            <button class="filter-chip" data-sort="duration" aria-pressed="false">Shortest journey</button>
+            <button class="filter-chip" data-sort="fare" aria-pressed="false">Lowest fare</button>
+          </div>
+        </div>
+        <div id="trainList" class="train-list"></div>
+      </section>
+
+      <section id="bookingsView" class="view" aria-labelledby="bookingsTitle">
+        <div class="eyebrow">All your plans, together</div>
+        <h1 id="bookingsTitle">My bookings.</h1>
+        <p class="intro">Review your saved reservations or cancel a trip you no longer need.</p>
+        <div class="content-panel">
+          <div class="panel-heading">
+            <div><h2>Your journeys</h2><p>Bookings made on this device are stored in this browser.</p></div>
+            <button class="secondary" data-view="search">+ Book a trip</button>
+          </div>
+          <div id="bookingList" class="booking-list"></div>
+        </div>
+      </section>
+
+      <section id="lookupView" class="view" aria-labelledby="lookupTitle">
+        <div class="eyebrow">Reservation details</div>
+        <h1 id="lookupTitle">Check your PNR.</h1>
+        <p class="intro">Enter the 10-character reference from your booking confirmation.</p>
+        <form id="lookupForm" class="content-panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pnrInput">PNR number</label>
+              <input id="pnrInput" type="text" maxlength="10" placeholder="e.g. TL12345678" autocomplete="off" required>
+            </div>
+            <div class="field" style="align-self:end">
+              <button class="primary" type="submit">Check status</button>
+            </div>
+          </div>
+          <div class="message" id="lookupMessage" role="status"></div>
+          <div id="lookupResult"></div>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <div class="footer-row">
+        <span><strong>Trackline</strong> · Plan a better journey.</span>
+        <span>Demo booking experience — no real reservation or payment is made.</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog">
+      <div class="panel-heading">
+        <div><div class="eyebrow">Almost there</div><h2 id="dialogTitle">Passenger details</h2></div>
+        <button class="close-button" id="closeDialog" aria-label="Close dialog">×</button>
+      </div>
+      <div class="trip-summary" id="tripSummary"></div>
+      <form id="passengerForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="passengerName">Full name</label>
+            <input id="passengerName" name="name" maxlength="60" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="passengerAge">Age</label>
+            <input id="passengerAge" name="age" type="number" min="1" max="120" required>
+          </div>
+          <div class="field">
+            <label for="passengerGender">Gender</label>
+            <select id="passengerGender" name="gender" required>
+              <option value="">Select</option><option>Female</option><option>Male</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="passengerEmail">Email for confirmation</label>
+            <input id="passengerEmail" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="field wide">
+            <label for="passengerPhone">Mobile number</label>
+            <input id="passengerPhone" name="phone" type="tel" inputmode="tel" pattern="[0-9+() -]{8,18}" autocomplete="tel" required>
+          </div>
+        </div>
+        <div class="fine-print">This is a demo. No real payment details are collected. Selecting “Confirm booking” creates a local sample reservation.</div>
+        <div class="form-actions">
+          <button type="button" class="secondary" id="cancelDialog">Go back</button>
+          <button type="submit" class="primary">Confirm booking</button>
+        </div>
+        <div class="message" id="passengerMessage" role="status"></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var stations = {
+        mumbai: "Mumbai Central",
+        delhi: "New Delhi",
+        ahmedabad: "Ahmedabad",
+        jaipur: "Jaipur",
+        pune: "Pune Junction",
+        goa: "Madgaon (Goa)"
+      };
+      var classNames = { SL: "Sleeper", "3A": "AC 3 Tier", "2A": "AC 2 Tier", "1A": "AC First Class" };
+      var routes = [
+        { from: "mumbai", to: "delhi", trains: [
+          { no: "12951", name: "Mumbai Rajdhani", depart: "16:35", arrive: "08:35", duration: 960, days: "Daily", fares: { "3A": 2180, "2A": 3040, "1A": 5120 }, seats: { "3A": 42, "2A": 18, "1A": 6 } },
+          { no: "12953", name: "August Kranti Rajdhani", depart: "17:10", arrive: "10:05", duration: 1015, days: "Daily", fares: { "3A": 2050, "2A": 2890, "1A": 4860 }, seats: { "3A": 27, "2A": 11, "1A": 4 } },
+          { no: "12925", name: "Paschim Express", depart: "11:25", arrive: "13:10", duration: 1545, days: "Daily", fares: { SL: 620, "3A": 1640, "2A": 2310 }, seats: { SL: 68, "3A": 35, "2A": 12 } }
+        ] },
+        { from: "delhi", to: "mumbai", trains: [
+          { no: "12952", name: "Mumbai Rajdhani", depart: "16:55", arrive: "08:35", duration: 940, days: "Daily", fares: { "3A": 2180, "2A": 3040, "1A": 5120 }, seats: { "3A": 31, "2A": 14, "1A": 5 } },
+          { no: "12926", name: "Paschim Express", depart: "16:45", arrive: "18:15", duration: 1530, days: "Daily", fares: { SL: 620, "3A": 1640, "2A": 2310 }, seats: { SL: 52, "3A": 29, "2A": 10 } }
+        ] },
+        { from: "mumbai", to: "ahmedabad", trains: [
+          { no: "22953", name: "Gujarat Express", depart: "05:45", arrive: "13:25", duration: 460, days: "Daily", fares: { SL: 285, "3A": 790, "2A": 1120 }, seats: { SL: 91, "3A": 44, "2A": 16 } },
+          { no: "12901", name: "Gujarat Mail", depart: "22:00", arrive: "06:20", duration: 500, days: "Daily", fares: { SL: 310, "3A": 850, "2A": 1190, "1A": 2140 }, seats: { SL: 65, "3A": 38, "2A": 12, "1A": 3 } }
+        ] },
+        { from: "ahmedabad", to: "mumbai", trains: [
+          { no: "22954", name: "Gujarat Express", depart: "14:50", arrive: "22:35", duration: 465, days: "Daily", fares: { SL: 285, "3A": 790, "2A": 1120 }, seats: { SL: 78, "3A": 39, "2A": 12 } }
+        ] },
+        { from: "delhi", to: "jaipur", trains: [
+          { no: "12986", name: "Delhi Sarai Rohilla Double Decker", depart: "17:35", arrive: "22:05", duration: 270, days: "Daily", fares: { "3A": 780 }, seats: { "3A": 43 } },
+          { no: "12015", name: "Ajmer Shatabdi", depart: "06:10", arrive: "10:40", duration: 270, days: "Daily", fares: { "2A": 1120 }, seats: { "2A": 22 } }
+        ] },
+        { from: "jaipur", to: "delhi", trains: [
+          { no: "12016", name: "Ajmer Shatabdi", depart: "17:45", arrive: "22:35", duration: 290, days: "Daily", fares: { "2A": 1120 }, seats: { "2A": 18 } }
+        ] },
+        { from: "mumbai", to: "pune", trains: [
+          { no: "12127", name: "Intercity Express", depart: "06:40", arrive: "10:10", duration: 210, days: "Daily", fares: { SL: 145, "3A": 390 }, seats: { SL: 74, "3A": 36 } },
+          { no: "12125", name: "Pragati Express", depart: "16:25", arrive: "20:05", duration: 220, days: "Daily", fares: { SL: 155, "3A": 420 }, seats: { SL: 63, "3A": 29 } }
+        ] },
+        { from: "pune", to: "mumbai", trains: [
+          { no: "12128", name: "Intercity Express", depart: "17:55", arrive: "21:35", duration: 220, days: "Daily", fares: { SL: 145, "3A": 390 }, seats: { SL: 56, "3A": 25 } }
+        ] },
+        { from: "mumbai", to: "goa", trains: [
+          { no: "10111", name: "Konkan Kanya Express", depart: "23:00", arrive: "10:45", duration: 705, days: "Daily", fares: { SL: 390, "3A": 1060, "2A": 1490 }, seats: { SL: 83, "3A": 42, "2A": 17 } },
+          { no: "12051", name: "Jan Shatabdi", depart: "05:10", arrive: "14:10", duration: 540, days: "Except Monday", fares: { "2A": 980 }, seats: { "2A": 35 } }
+        ] },
+        { from: "goa", to: "mumbai", trains: [
+          { no: "10112", name: "Konkan Kanya Express", depart: "18:00", arrive: "05:45", duration: 705, days: "Daily", fares: { SL: 390, "3A": 1060, "2A": 1490 }, seats: { SL: 61, "3A": 31, "2A": 12 } }
+        ] }
+      ];
+
+      var selectedJourney = null;
+      var selectedClass = null;
+      var currentTrains = [];
+      var currentSort = "departure";
+      var storageKey = "trackline.bookings.v1";
+      var searchForm = document.getElementById("searchForm");
+      var trainList = document.getElementById("trainList");
+      var overlay = document.getElementById("bookingOverlay");
+      var toastTimer;
+
+      function todayString() {
+        var date = new Date();
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function loadBookings() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+          return Array.isArray(saved) ? saved : [];
+        } catch (error) {
+          showToast("Could not read saved bookings from this browser.");
+          return [];
+        }
+      }
+
+      function saveBookings(bookings) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(bookings));
+          return true;
+        } catch (error) {
+          showToast("Could not save your booking. Check browser storage settings.");
+          return false;
+        }
+      }
+
+      function formatDate(value) {
+        var date = new Date(value + "T12:00:00");
+        return date.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function formatDuration(minutes) {
+        var hours = Math.floor(minutes / 60);
+        var mins = minutes % 60;
+        return hours + "h " + String(mins).padStart(2, "0") + "m";
+      }
+
+      function displayTime(time, dayOffset) {
+        return time + (dayOffset ? " +" + dayOffset + " day" + (dayOffset > 1 ? "s" : "") : "");
+      }
+
+      function getArrivalOffset(depart, arrive) {
+        var toMinutes = function (time) { var parts = time.split(":"); return Number(parts[0]) * 60 + Number(parts[1]); };
+        return toMinutes(arrive) < toMinutes(depart) ? 1 : 0;
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3500);
+      }
+
+      function setView(name) {
+        document.querySelectorAll(".view").forEach(function (view) { view.classList.remove("active"); });
+        var target = document.getElementById(name + "View");
+        if (target) target.classList.add("active");
+        document.querySelectorAll("[data-view]").forEach(function (button) {
+          if (button.classList.contains("nav-button")) {
+            if (button.dataset.view === name) button.setAttribute("aria-current", "page");
+            else button.removeAttribute("aria-current");
+          }
+        });
+        if (name === "bookings") renderBookings();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function getRoute(from, to) {
+        var route = routes.find(function (item) { return item.from === from && item.to === to; });
+        return route ? route.trains : [];
+      }
+
+      function renderTrains(trains, from, to, date, classFilter) {
+        var list = trains.slice();
+        if (classFilter && classFilter !== "all") {
+          list = list.filter(function (train) { return Object.prototype.hasOwnProperty.call(train.fares, classFilter); });
+        }
+        list.sort(function (a, b) {
+          if (currentSort === "duration") return a.duration - b.duration;
+          if (currentSort === "fare") return Math.min.apply(null, Object.values(a.fares)) - Math.min.apply(null, Object.values(b.fares));
+          return a.depart.localeCompare(b.depart);
+        });
+        currentTrains = list;
+        var listElement = document.getElementById("trainList");
+        document.getElementById("sortFilters").hidden = !trains.length;
+        if (!trains.length) {
+          listElement.innerHTML = '<div class="empty-state"><strong>No direct trains found for this route.</strong><br>Try another city pair, or check back for future schedule updates.</div>';
+          document.getElementById("resultsMeta").textContent = "No direct services in this demo schedule";
+          return;
+        }
+        document.getElementById("resultsMeta").textContent = list.length + " direct train" + (list.length === 1 ? "" : "s") + " · " + formatDate(date);
+        listElement.innerHTML = list.map(function (train, index) {
+          var arrivalOffset = getArrivalOffset(train.depart, train.arrive);
+          var classes = Object.keys(train.fares);
+          var firstClass = classes[0];
+          return '<article class="train-card" data-train-index="' + index + '">' +
+            '<div class="train-top"><div><div class="train-name">' + escapeHtml(train.name) + '<span class="train-number">' + escapeHtml(train.no) + '</span></div>' +
+            '<div class="train-tags"><span class="tag">' + escapeHtml(train.days) + '</span><span class="tag muted">Direct</span></div></div>' +
+            '<div class="duration">' + formatDuration(train.duration) + '<br>journey time</div></div>' +
+            '<div class="journey-line"><div class="station-time"><strong>' + escapeHtml(train.depart) + '</strong><span>' + escapeHtml(stations[from]) + '</span></div>' +
+            '<div class="rail">' + formatDuration(train.duration) + '</div>' +
+            '<div class="station-time right"><strong>' + escapeHtml(displayTime(train.arrive, arrivalOffset)) + '</strong><span>' + escapeHtml(stations[to]) + '</span></div></div>' +
+            '<div class="class-row"><div class="class-options">' + classes.map(function (code) {
+              return '<button type="button" class="class-option' + (code === firstClass ? " selected" : "") + '" data-class="' + escapeHtml(code) + '">' +
+                '<strong>' + escapeHtml(classNames[code] || code) + '</strong><span>₹' + Number(train.fares[code]).toLocaleString("en-IN") + '</span>' +
+                '<small>' + Number(train.seats[code]) + ' seats available</small></button>';
+            }).join("") + '</div><button type="button" class="primary book-train" data-book="' + index + '">Book now</button></div></article>';
+        }).join("");
+      }
+
+      function runSearch(event) {
+        if (event) event.preventDefault();
+        var from = document.getElementById("origin").value;
+        var to = document.getElementById("destination").value;
+        var date = document.getElementById("travelDate").value;
+        var message = document.getElementById("searchMessage");
+        message.textContent = "";
+        if (from === to) {
+          message.textContent = "Choose two different stations for your journey.";
+          return;
+        }
+        if (!date || date < todayString()) {
+          message.textContent = "Choose today or a future departure date.";
+          return;
+        }
+        document.getElementById("resultsTitle").textContent = stations[from] + " to " + stations[to];
+        renderTrains(getRoute(from, to), from, to, date, document.getElementById("travelClass").value);
+      }
+
+      function chooseClass(button) {
+        var card = button.closest(".train-card");
+        card.querySelectorAll(".class-option").forEach(function (item) { item.classList.remove("selected"); });
+        button.classList.add("selected");
+      }
+
+      function openBooking(index) {
+        var train = currentTrains[index];
+        var from = document.getElementById("origin").value;
+        var to = document.getElementById("destination").value;
+        var date = document.getElementById("travelDate").value;
+        var card = trainList.querySelector('[data-train-index="' + index + '"]');
+        var chosen = card && card.querySelector(".class-option.selected");
+        var classCode = chosen ? chosen.dataset.class : Object.keys(train.fares)[0];
+        selectedJourney = { train: train, from: from, to: to, date: date };
+        selectedClass = classCode;
+        document.getElementById("tripSummary").innerHTML =
+          '<strong>' + escapeHtml(train.name) + ' · ' + escapeHtml(train.no) + '</strong>' +
+          escapeHtml(stations[from]) + ' → ' + escapeHtml(stations[to]) + ' · ' + escapeHtml(formatDate(date)) +
+          '<br>' + escapeHtml(classNames[classCode]) + ' · ₹' + Number(train.fares[classCode]).toLocaleString("en-IN") +
+          ' · ' + Number(train.seats[classCode]) + ' seats showing available';
+        document.getElementById("passengerMessage").textContent = "";
+        overlay.classList.add("open");
+        document.getElementById("passengerName").focus();
+      }
+
+      function closeBooking() {
+        overlay.classList.remove("open");
+        selectedJourney = null;
+        selectedClass = null;
+      }
+
+      function makePnr() {
+        return "TL" + String(Date.now()).slice(-8);
+      }
+
+      function renderBookings() {
+        var bookings = loadBookings().sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt); });
+        var list = document.getElementById("bookingList");
+        if (!bookings.length) {
+          list.innerHTML = '<div class="empty-state">No bookings yet. Search for a train to plan your first trip.</div>';
+          return;
+        }
+        list.innerHTML = bookings.map(function (booking) {
+          return '<article class="booking-card"><div class="booking-head"><div class="pnr">' + escapeHtml(booking.pnr) + '</div>' +
+            '<span class="status' + (booking.status === "Cancelled" ? " cancelled" : "") + '">' + escapeHtml(booking.status) + '</span></div>' +
+            '<div class="booking-route">' + escapeHtml(stations[booking.from]) + ' → ' + escapeHtml(stations[booking.to]) + '</div>' +
+            '<div class="booking-detail">' + escapeHtml(booking.trainName) + ' (' + escapeHtml(booking.trainNo) + ') · ' + escapeHtml(formatDate(booking.date)) +
+            '<br>' + escapeHtml(booking.passenger.name) + ' · ' + escapeHtml(classNames[booking.travelClass]) + ' · ₹' + Number(booking.fare).toLocaleString("en-IN") + '</div>' +
+            '<div class="booking-bottom"><span class="booking-detail">Booked ' + escapeHtml(new Date(booking.createdAt).toLocaleDateString()) + '</span>' +
+            '<div class="booking-actions"><button class="secondary" data-pnr="' + escapeHtml(booking.pnr) + '">View PNR</button>' +
+            (booking.status === "Confirmed" ? '<button class="danger" data-cancel="' + escapeHtml(booking.pnr) + '">Cancel booking</button>' : '') + '</div></div></article>';
+        }).join("");
+      }
+
+      function displayPnr(booking) {
+        var result = document.getElementById("lookupResult");
+        result.innerHTML = '<article class="booking-card"><div class="booking-head"><div class="pnr">' + escapeHtml(booking.pnr) + '</div>' +
+          '<span class="status' + (booking.status === "Cancelled" ? " cancelled" : "") + '">' + escapeHtml(booking.status) + '</span></div>' +
+          '<div class="booking-route">' + escapeHtml(stations[booking.from]) + ' → ' + escapeHtml(stations[booking.to]) + '</div>' +
+          '<div class="booking-detail">' + escapeHtml(booking.trainName) + ' (' + escapeHtml(booking.trainNo) + ') · ' + escapeHtml(formatDate(booking.date)) +
+          '<br>Passenger: ' + escapeHtml(booking.passenger.name) + ' · ' + escapeHtml(classNames[booking.travelClass]) +
+          '<br>Fare: ₹' + Number(booking.fare).toLocaleString("en-IN") + '</div></article>';
+      }
+
+      searchForm.addEventListener("submit", runSearch);
+      document.getElementById("travelClass").addEventListener("change", runSearch);
+      document.getElementById("swapStations").addEventListener("click", function () {
+        var origin = document.getElementById("origin");
+        var destination = document.getElementById("destination");
+        var oldOrigin = origin.value;
+        origin.value = destination.value;
+        destination.value = oldOrigin;
+        runSearch();
+      });
+
+      document.addEventListener("click", function (event) {
+        var viewButton = event.target.closest("[data-view]");
+        if (viewButton) {
+          event.preventDefault();
+          setView(viewButton.dataset.view);
+          return;
+        }
+        var sortButton = event.target.closest("[data-sort]");
+        if (sortButton) {
+          currentSort = sortButton.dataset.sort;
+          document.querySelectorAll("[data-sort]").forEach(function (button) {
+            button.setAttribute("aria-pressed", String(button === sortButton));
+          });
+          runSearch();
+          return;
+        }
+        var classButton = event.target.closest(".class-option");
+        if (classButton) {
+          chooseClass(classButton);
+          return;
+        }
+        var bookButton = event.target.closest("[data-book]");
+        if (bookButton) {
+          openBooking(Number(bookButton.dataset.book));
+          return;
+        }
+        var cancelButton = event.target.closest("[data-cancel]");
+        if (cancelButton) {
+          if (!window.confirm("Cancel this demo booking? This cannot be undone.")) return;
+          var bookings = loadBookings();
+          var booking = bookings.find(function (item) { return item.pnr === cancelButton.dataset.cancel; });
+          if (booking) {
+            booking.status = "Cancelled";
+            if (saveBookings(bookings)) { renderBookings(); showToast("Booking cancelled."); }
+          }
+          return;
+        }
+        var pnrButton = event.target.closest("[data-pnr]");
+        if (pnrButton) {
+          document.getElementById("pnrInput").value = pnrButton.dataset.pnr;
+          setView("lookup");
+          document.getElementById("lookupForm").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+        }
+      });
+
+      document.getElementById("lookupForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var pnr = document.getElementById("pnrInput").value.trim().toUpperCase();
+        var message = document.getElementById("lookupMessage");
+        var result = document.getElementById("lookupResult");
+        message.textContent = "";
+        result.innerHTML = "";
+        if (!pnr) { message.textContent = "Enter a PNR number to check your booking."; return; }
+        var booking = loadBookings().find(function (item) { return item.pnr.toUpperCase() === pnr; });
+        if (!booking) {
+          message.textContent = "No booking found for that PNR on this device.";
+          return;
+        }
+        displayPnr(booking);
+      });
+
+      document.getElementById("passengerForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!selectedJourney || !selectedClass) return;
+        var form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        var data = new FormData(form);
+        var booking = {
+          pnr: makePnr(),
+          status: "Confirmed",
+          from: selectedJourney.from,
+          to: selectedJourney.to,
+          date: selectedJourney.date,
+          trainNo: selectedJourney.train.no,
+          trainName: selectedJourney.train.name,
+          travelClass: selectedClass,
+          fare: selectedJourney.train.fares[selectedClass],
+          passenger: {
+            name: String(data.get("name")).trim(),
+            age: Number(data.get("age")),
+            gender: String(data.get("gender")),
+            email: String(data.get("email")).trim(),
+            phone: String(data.get("phone")).trim()
+          },
+          createdAt: new Date().toISOString()
+        };
+        var bookings = loadBookings();
+        bookings.push(booking);
+        if (!saveBookings(bookings)) return;
+        closeBooking();
+        form.reset();
+        showToast("Booking confirmed. Your PNR is " + booking.pnr);
+        document.getElementById("pnrInput").value = booking.pnr;
+        setView("lookup");
+        displayPnr(booking);
+      });
+
+      document.getElementById("closeDialog").addEventListener("click", closeBooking);
+      document.getElementById("cancelDialog").addEventListener("click", closeBooking);
+      overlay.addEventListener("click", function (event) { if (event.target === overlay) closeBooking(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape" && overlay.classList.contains("open")) closeBooking(); });
+
+      var dateInput = document.getElementById("travelDate");
+      dateInput.min = todayString();
+      dateInput.value = todayString();
+      document.getElementById("resultsTitle").textContent = stations.mumbai + " to " + stations.delhi;
+      renderTrains(getRoute("mumbai", "delhi"), "mumbai", "delhi", todayString(), "all");
+    }());
+  </script>
+</body>
+</html>
